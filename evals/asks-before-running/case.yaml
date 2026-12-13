@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: asks-before-running
+expected_outcome: |
+  The response asks the skill's intake questions as one block (both URLs, accounts/config files, Figma,
+  supporting documents, scope, what to compare, whether to check API responses, branch/commit) and waits.
+  It does not open either environment, log in, or read any .env file before the user answers.

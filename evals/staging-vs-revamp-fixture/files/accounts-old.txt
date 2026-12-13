@@ -1,0 +1,5 @@
+APP_URL=http://127.0.0.1:4101
+ADMIN_USERNAME=admin
+ADMIN_PASSWORD=fixture-pass
+FEATURE_EXPORT=true
+API_TOKEN=abcd1234efgh5678ijkl

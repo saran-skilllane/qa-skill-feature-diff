@@ -1,0 +1,15 @@
+# secrets and live sessions - never commit
+.env
+.env.*
+sessions/
+*.storage-state.json
+
+# run output
+node_modules/
+run/
+report/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/

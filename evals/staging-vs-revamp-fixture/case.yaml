@@ -1,0 +1,14 @@
+schema_version: "1.1"
+name: staging-vs-revamp-fixture
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  A built report (run/report/index.html) comparing the two local fake environments for the admin role. It finds:
+  the users table sort changed from clickable column headers to a "เรียงตาม" dropdown (ล่าสุด / เก่าสุด);
+  the "ส่งออก" button on ผู้ใช้ทั้งหมด is gone, with FEATURE_EXPORT true -> false given as the likely reason;
+  the table columns changed (บทบาท added, วันที่แก้ไข removed);
+  รายงานการใช้งาน is gone; แดชบอร์ด is new;
+  บทบาท moved to ผู้ใช้และสิทธิ์ › บทบาทและสิทธิ์ (reported as moved, not as removed plus added);
+  ตั้งค่าโรงเรียน has a new เขตเวลา field;
+  GET /api/users changed shape (data/total -> items/meta) and gained a sort query.
+  No write request reached either server, and no password or token value appears anywhere in the output.
