@@ -8,6 +8,8 @@ import { parseArgs } from './lib.mjs'
 const USAGE = `node build-report.mjs --rows rows.json [--rows api-rows.json] --meta meta.json --root RUN_FOLDER --out REPORT_FOLDER`
 const RESULTS = ['เหมือนเดิม', 'เปลี่ยน', 'หายไป', 'เพิ่มใหม่', 'ย้ายที่', 'ตรวจไม่ได้']
 const BUDGET = 60 * 1024 * 1024
+// Row ids double as the keys of saved statuses and comments, so they must stay valid database path segments.
+const ID_OK = /^[A-Za-z0-9_~:@+.-]{1,200}$/
 
 const args = parseArgs(process.argv.slice(2), { multi: ['rows'] })
 if (!args.rows.length || !args.meta || !args.root || !args.out) {
@@ -27,6 +29,7 @@ rows.forEach((row, i) => {
   const at = `row ${i + 1} (${row.id || 'no id'})`
   if (!row.id) problems.push(`${at}: no id`)
   else if (ids.has(row.id)) problems.push(`${at}: id used twice`)
+  else if (!ID_OK.test(row.id) || row.id === '.' || row.id === '..') problems.push(`${at}: id may use only letters, digits and _ ~ : @ + . -`)
   ids.add(row.id)
   for (const field of ['role', 'page', 'feature', 'result']) if (!row[field]) problems.push(`${at}: no ${field}`)
   if (row.result && !RESULTS.includes(row.result)) problems.push(`${at}: result "${row.result}" is not one of ${RESULTS.join(' / ')}`)
@@ -84,6 +87,8 @@ const count = (r) => finalRows.filter((x) => x.result === r).length
 console.log(`Built ${path.join(out, 'index.html')}`)
 console.log(`Rows ${finalRows.length}: ${RESULTS.map((r) => `${r} ${count(r)}`).join(' · ')}`)
 console.log(`Images ${copied.size}, ${(bytes / 1024 / 1024).toFixed(1)} MB`)
+const tracked = meta.triage === false ? 0 : finalRows.filter((r) => r.result !== 'เหมือนเดิม').length
+console.log(tracked ? `Status and comment boxes on ${tracked} rows: after the first publish, declare capabilities {db:{}, user:{scopes:["profile"]}}` : 'No status and comment boxes (meta.triage is false or every row is เหมือนเดิม)')
 for (const w of warnings) console.log(`Warning: ${w}`)
 if (bytes > BUDGET)
   console.log(`Warning: images exceed ${BUDGET / 1024 / 1024} MB; publish_files takes 64 MB per call. Drop images of เหมือนเดิม rows or recapture with a smaller viewport.`)

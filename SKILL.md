@@ -220,12 +220,18 @@ Ask for corrections and wait. The user often knows about renamed menus, BA decis
    - `report/index.html` as `index.html`, plus every file in `report/img/` as `img/<name>`;
    - the title from `meta.json`;
    - icon `compare`.
-5. Reply with:
+5. **Turn on saving** for the status and comment boxes (skip when `meta.triage` is `false`). Every row that is not เหมือนเดิม gets a status (To-do, In-progress, Waiting for confirm BA, Bug, Improvement, Not bug, Done) and a comment box, kept in the artifact's database so the team sees one shared state.
+   - New artifact: publish first, then `declare_capabilities` with `{"db": {}, "user": {"scopes": ["profile"]}}`. `user` puts the saver's name next to "บันทึกล่าสุด".
+   - Updating an artifact that already declares them: publish only. Keep the row `id`s of the earlier build, because each saved status is keyed on its row id (`triage/<id>`). A renamed id loses its status and comment.
+   - Then `db_list` the `triage` collection once to see that the database answers. Do not write starter data: a row with no document shows To-do.
+   - Do not test a save on the real page: test data would land in what the team shares.
+6. Reply with:
    - the link;
    - the totals per result;
    - the three to five most important differences;
    - how many rows are ตรวจไม่ได้ and why;
-   - the run folder path.
+   - the run folder path;
+   - with status boxes on: the owner can save at once, and teammates save only at Contributor level or above (Viewers see the boxes locked). Claude cannot change sharing, so the user sets that in the Share menu. A page with a database also gets no automatic link-preview picture; the user can set one from the Share menu.
 
    Suggest deleting `sessions/` now that the run is over.
 
@@ -244,6 +250,8 @@ The artifact is the only deliverable: no CSV and no sheet. The run folder keeps 
 | Inventory finds 0 links | The menu is tab buttons or a dropdown outside `nav`/`aside`. Retry with `--click-nav`, or click each menu item in a short script and record the URL. The app's router file (e.g. `*.routes.tsx`) lists the routes to match |
 | `Not built: … needs a note` | Fill the note. Every difference needs a reason or "ยังไม่ทราบสาเหตุ" |
 | Images above 60 MB | Drop images from เหมือนเดิม rows, or capture fewer action screenshots |
+| `Not built: … id may use only letters, digits and _ ~ : @ + . -` | Rename the row id. Ids become the keys of saved statuses, so keep `r001`-style ids and never reuse one for another feature |
+| Status boxes say "คุณดูได้อย่างเดียว" or stay locked | The viewer is a Viewer or Commenter. The user gives Contributor in the Share menu. "เปิดหน้านี้ใน claude.ai" means the page was opened as a local file, where nothing saves |
 | `Cannot attach …: only files this session is allowed to read` | The run folder is outside the session's folders. Copy `report/` into the session scratchpad and publish from there, or ask the user to `/add-dir` the run folder |
 | A name still readable after masking | Detail pages repeat the person in fields such as ชื่อ-นามสกุล, a byline or an attachment name. Header masks miss these, so open every level-2 image before publishing |
 

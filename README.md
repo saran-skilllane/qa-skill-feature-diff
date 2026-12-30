@@ -4,6 +4,15 @@ Claude skill สำหรับ QA: เทียบเว็บแอปเด�
 
 ผลงานมีอย่างเดียวคือหน้า artifact หนึ่งหน้า ไม่มี CSV หรือชีต
 
+## หน้า report
+
+- ตัวเลขแต่ละผลด้านบนกดได้ พาไปส่วน "แยกตามผล" ที่รวมทุกรายการของผลนั้น กดชื่อรายการเพื่อไปดูรายละเอียด และกดป้ายผลบนรายการเพื่อกลับมา
+- ทุกรายการที่ไม่ใช่ เหมือนเดิม มีช่องให้ทีมติดตามงาน:
+  - dropdown สถานะ (To-do, In-progress, Waiting for confirm BA, Bug, Improvement, Not bug, Done) เลือกแล้วบันทึกทันที
+  - ช่องความเห็นพร้อมปุ่ม บันทึก (หรือ Ctrl/⌘ + Enter)
+  - บอกว่าใครบันทึกล่าสุดเมื่อไร
+- ทุกอย่างบันทึกในที่เก็บข้อมูลของ artifact ทุกคนที่เปิดหน้าเห็นค่าเดียวกันทันที คนที่จะบันทึกได้ต้องมีสิทธิ์ Contributor ขึ้นไป ถ้าไม่ต้องการช่องเหล่านี้ ใส่ `"triage": false` ใน `meta.json`
+
 ## ทำงานอย่างไร
 
 ```mermaid
@@ -50,7 +59,7 @@ skill จะถาม 9 ข้อก่อนเริ่ม (URL ทั้ง�
 | `scripts/capture.mjs` | `inventory` = รายการเมนู · `capture` = ภาพ 1920×1080 + โครงสร้างหน้า + รูปร่าง API |
 | `scripts/api-shape-diff.mjs` | เทียบชื่อ field ชนิด query และ status ของ API (ไม่เทียบค่า) |
 | `scripts/env-keys-diff.mjs` | เทียบ key ของไฟล์ env สองไฟล์ |
-| `scripts/build-report.mjs` + `assets/report.html` | สร้างหน้า report ตรวจว่าทุกแถวมีผล เหตุผล และภาพครบ |
+| `scripts/build-report.mjs` + `assets/report.html` | สร้างหน้า report ตรวจว่าทุกแถวมีผล เหตุผล ภาพ และ id ที่ใช้เป็น key ได้ ส่วนสถานะและความเห็นของทีมอยู่ใน `assets/report.html` |
 | `evals/` | test case ของ skill ในรูปแบบ case folder ของ skill-creator |
 
 ## Evals

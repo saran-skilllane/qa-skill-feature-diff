@@ -6,7 +6,7 @@
 
 | Field | Required | Content |
 |---|---|---|
-| `id` | yes | unique, e.g. `r001` (API rows from `api-shape-diff.mjs` use `api-001`) |
+| `id` | yes | unique, e.g. `r001` (API rows from `api-shape-diff.mjs` use `api-001`). Letters, digits and `_ ~ : @ + . -` only: the id is also the key of the row's saved status and comment, so keep it the same when the report is rebuilt |
 | `kind` | | `ui` (default) or `api` |
 | `role` | yes | role as the user names it, e.g. `ผู้ดูแลระบบ` |
 | `module` | | module/feature group; the artifact groups rows by it under each role |
@@ -82,11 +82,17 @@ Leave out unchanged details that nobody asked about. Rows of เหมือน�
 
 `search` (optional) replaces the page's generated search description.
 
+`triage` (optional) is `true` by default. Set it to `false` for a read-only report with no status and comment boxes; then skip `declare_capabilities` in Step 7.
+
 ## How the artifact shows it
 
-- **Top:** the title (the finding), the summary, both envs with their builds, and a large count per result. Under that, one bar per role split by result.
-- **Navigation bar:** a link per role, then filters. The result filter has ทั้งหมด / เฉพาะที่ต่าง / each result. The type filter (หน้าจอ / API) appears only when there are API rows. Search covers page, feature, notes and TC ids.
+- **Top:** the title (the finding), the summary, both envs with their builds, and a large count per result. Each count is a link to that result's list in "แยกตามผล". Under that, one bar per role split by result.
+- **แยกตามผล:** one box per result listing every row (page · feature, role · module) as a link to the row. เหมือนเดิม is folded. A line above the boxes counts the team's statuses, and each listed row shows its status.
+- **Navigation bar:** a link to แยกตามผล and a link per role, then filters. The result filter has ทั้งหมด / เฉพาะที่ต่าง / each result. The type filter (หน้าจอ / API) appears only when there are API rows. Search covers page, feature, notes and TC ids.
 - **Body:** one section per role, then one group per module.
   - A row that differs and has images becomes a card with Env 1 and Env 2 side by side, plus its note, Figma, TC and source.
   - Other rows become compact lines with buttons that open the images.
+  - Each row's result tag links back to its list in แยกตามผล. A link to a row that the filters hide clears the filters first.
+  - Every row that is not เหมือนเดิม ends with a status box: a status dropdown (To-do, In-progress, Waiting for confirm BA, Bug, Improvement, Not bug, Done) that saves on change, a comment box with a บันทึก button (or Ctrl/⌘ + Enter), and "บันทึกล่าสุด <time> · <name>". The current status also shows as a chip beside the result tag.
+  - Saved data lives in the artifact's database, collection `triage`, one document per row id: `{status, comment, by, at}`, where `by` is the saver's user id. Everyone who opens the page sees the same state live. Viewers below Contributor see it locked, and a local copy of the page shows "เปิดหน้านี้ใน claude.ai". Two people saving the same comment: the later save wins, and the page warns the person still typing.
 - **Bottom:** the notes from `meta.json`.

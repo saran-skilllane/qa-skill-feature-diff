@@ -77,6 +77,42 @@ input[type=search]{font:inherit;font-size:16px;min-height:44px;width:15em;paddin
 .chg{background:var(--chg)}.del{background:var(--del)}.add{background:var(--add)}.mov{background:var(--mov)}.unk{background:var(--unk)}.same{background:var(--same)}
 .c-chg{color:var(--chg)}.c-del{color:var(--del)}.c-add{color:var(--add)}.c-mov{color:var(--mov)}.c-unk{color:var(--unk)}.c-same{color:var(--same)}
 .card.r-chg{border-left:4px solid var(--chg)}.card.r-del{border-left:4px solid var(--del)}.card.r-add{border-left:4px solid var(--add)}.card.r-mov{border-left:4px solid var(--mov)}.card.r-unk{border-left:4px dashed var(--unk)}
+a.fig{color:inherit;text-decoration:none}
+a.fig span::after{content:" ↓"}
+a.fig:hover b,a.fig:focus-visible b{text-decoration:underline;text-decoration-thickness:3px}
+a.tag{text-decoration:none}
+a.tag:hover{text-decoration:underline}
+.grp{border:1px solid var(--rule);border-radius:10px;padding:14px 16px;margin-top:14px}
+.grp h3,.grp summary{margin:0 0 10px;font-size:17px;font-weight:600;cursor:default}
+.grp summary{cursor:pointer;margin:0}
+.grp[open] summary{margin-bottom:10px}
+.glist{list-style:none;margin:0;padding:0;columns:2 420px;column-gap:28px}
+.glist li{break-inside:avoid;border-top:1px solid var(--rule)}
+.glist a{display:flex;gap:10px;padding:8px 0;color:var(--ink);text-decoration:none}
+.glist a:hover span{text-decoration:underline}
+.glist small{display:block;color:var(--mute);font-size:13px}
+.st{display:inline-block;font-style:normal;font-weight:600;font-size:12px;line-height:1.5;padding:1px 8px;border-radius:999px;margin-right:6px;text-decoration:none;vertical-align:2px;white-space:nowrap}
+.glist .st{margin:3px 0 0 auto;flex:none;align-self:flex-start}
+.st-todo{background:var(--panel);color:var(--mute);box-shadow:inset 0 0 0 1px var(--rule)}
+.st-inprogress{background:light-dark(#dbe8ff,#1d3357);color:light-dark(#163c8a,#b9d0ff)}
+.st-waitba{background:light-dark(#fff0c2,#4a3a0c);color:light-dark(#6b4c00,#ffe08a)}
+.st-bug{background:var(--del);color:#fff}
+.st-improvement{background:light-dark(#ece0ff,#3a2a58);color:light-dark(#4b2a8a,#dccbff)}
+.st-notbug{background:light-dark(#e3e3e3,#333a44);color:light-dark(#3d3d3d,#d0d5de)}
+.st-done{background:light-dark(#d7f0dc,#1f4128);color:light-dark(#1d5c2c,#b6e8c2)}
+.stally{color:var(--mute);font-size:14px;margin:10px 0 0}
+.stally .st{margin-bottom:4px}
+.tri{margin-top:8px;padding-top:12px;border-top:1px solid var(--rule);display:grid;gap:8px}
+.tri label{font-weight:600;font-size:14px}
+.tri-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.tri select,.tri textarea,.tri button{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1.5px solid var(--rule);border-radius:8px}
+.tri select{min-height:44px;padding:0 10px;min-width:15em}
+.tri textarea{width:100%;padding:10px 12px;resize:vertical;min-height:5.5em}
+.tri button{min-height:44px;padding:0 18px;font-weight:600;cursor:pointer}
+.tri button:not(:disabled){background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tri :disabled{opacity:.55;cursor:not-allowed}
+.tri-msg,.tri-by{font-size:13px;color:var(--mute)}
+.tri-msg.warn{color:var(--del);font-weight:600}
 .empty{color:var(--mute);font-style:italic}
 .notes li{margin-bottom:8px;max-width:80ch}
 [hidden]{display:none!important}
@@ -99,12 +135,20 @@ dialog .barl{display:flex;gap:12px;align-items:center;justify-content:space-betw
 </div></header>
 
 <nav class="nav" aria-label="ตัวกรอง">
+<a href="#groups">แยกตามผล</a>
 <span id="roleLinks"></span>
 <span class="sp"></span>
 <div class="chips" id="resultChips" role="group" aria-label="กรองตามผล"></div>
 <div class="chips" id="kindChips" role="group" aria-label="กรองตามประเภท"></div>
 <input type="search" id="q" placeholder="ค้นหาหน้า feature หรือ TC" aria-label="ค้นหาหน้า feature หรือ TC">
 </nav>
+
+<section class="band role" id="groups"><div class="wrap">
+<h2>แยกตามผล</h2>
+<p class="meta">กดตัวเลขด้านบนเพื่อมาที่ผลนั้น · กดชื่อรายการเพื่อไปดูรายละเอียด · กดป้ายผลบนแต่ละรายการเพื่อกลับมาที่นี่</p>
+<p class="stally" id="stally" hidden></p>
+<div id="groupList"></div>
+</div></section>
 
 <main id="roles"></main>
 <p class="band empty" id="nothing" hidden>ไม่มีรายการที่ตรงกับตัวกรอง</p>
@@ -131,7 +175,10 @@ const byResult = rows => RESULTS.map(([r, c]) => ({r, c, n: rows.filter(d => d.r
 document.getElementById('title').textContent = META.title || `เทียบ ${n1} กับ ${n2}`;
 document.getElementById('lead').textContent = META.summary || '';
 document.getElementById('envs').innerHTML = [e1, e2].map((e, i) => `<div class="env"><span>${i ? 'Env 2 · เปรียบเทียบ' : 'Env 1 · ต้นฉบับ'}</span><b>${esc(e.name || `Env ${i + 1}`)}</b><span>${esc(host(e.url))}${e.build ? ` · build ${esc(e.build)}` : ''}</span></div>`).join('<span class="arrow" aria-hidden="true">→</span>');
-document.getElementById('figs').innerHTML = byResult(DATA).filter(x => x.n).map(x => `<div class="fig c-${x.c}"><b>${x.n}</b><span>${esc(x.r)}</span></div>`).join('') || '<p class="empty">ยังไม่มีข้อมูล</p>';
+document.getElementById('figs').innerHTML = byResult(DATA).filter(x => x.n).map(x => `<a class="fig c-${x.c}" href="#g-${x.c}"><b>${x.n}</b><span>${esc(x.r)}</span></a>`).join('') || '<p class="empty">ยังไม่มีข้อมูล</p>';
+const TRIAGE = META.triage !== false;
+const STATUSES = [['todo', 'To-do'], ['inprogress', 'In-progress'], ['waitba', 'Waiting for confirm BA'], ['bug', 'Bug'], ['improvement', 'Improvement'], ['notbug', 'Not bug'], ['done', 'Done']];
+const tracked = d => TRIAGE && d.result !== 'เหมือนเดิม';
 document.getElementById('metaLine').textContent = [META.captured && `เก็บข้อมูล ${META.captured}`, META.scope && `ขอบเขต: ${META.scope}`, META.dimensions && `เทียบเรื่อง: ${META.dimensions}`, META.api ? 'รวม API response' : 'ไม่รวม API response'].filter(Boolean).join(' · ');
 
 const roles = [...new Set([...(META.roles || []), ...DATA.map(d => d.role || 'ไม่ระบุ role')])].filter(r => DATA.some(d => (d.role || 'ไม่ระบุ role') === r));
@@ -146,7 +193,16 @@ document.getElementById('roleLinks').innerHTML = roles.map(r => `<a href="#${rol
 
 const search = d => esc([d.module, d.page, d.page2, d.feature, d.condition, d.env1, d.env2, d.note, d.spec, (d.tcs || []).join(' '), d.result].join(' ').toLowerCase());
 const img = (src, alt) => src ? `<img src="${esc(src)}" alt="${esc(alt)}" loading="lazy" tabindex="0">` : '';
-const tag = d => `<span class="tag ${CLS[d.result] || 'unk'}">${esc(d.result || 'ไม่ระบุ')}</span>${d.kind === 'api' ? '<span class="tag k">API</span>' : ''}${d.level > 1 ? '<span class="tag k">ชั้น 2</span>' : ''}`;
+const statusChip = d => tracked(d) ? `<a class="st st-todo" data-t="${esc(d.id)}" href="#row-${esc(d.id)}-tri">To-do</a>` : '';
+const tag = d => `<a class="tag ${CLS[d.result] || 'unk'}" href="#g-${CLS[d.result] || 'unk'}" title="ดูทุกรายการที่ผลเดียวกัน">${esc(d.result || 'ไม่ระบุ')}</a>${d.kind === 'api' ? '<span class="tag k">API</span>' : ''}${d.level > 1 ? '<span class="tag k">ชั้น 2</span>' : ''}${statusChip(d)}`;
+const OPTIONS = STATUSES.map(([k, l]) => `<option value="${k}">${l}</option>`).join('');
+const triBox = d => {
+  if (!tracked(d)) return '';
+  const id = esc(d.id);
+  return `<div class="tri" id="row-${id}-tri" data-t="${id}"><div class="tri-row"><label for="st-${id}">สถานะ</label><select id="st-${id}" class="tri-st" disabled>${OPTIONS}</select><span class="tri-msg" aria-live="polite"></span></div>
+<label for="cm-${id}">ความเห็น</label><textarea id="cm-${id}" class="tri-cm" rows="3" maxlength="4000" placeholder="พิมพ์ความเห็นของรายการนี้ แล้วกด บันทึก (หรือ Ctrl/⌘ + Enter)" disabled></textarea>
+<div class="tri-row"><button type="button" class="tri-save" disabled>บันทึก</button><span class="tri-by"></span></div></div>`;
+};
 const foot = d => [
   d.note ? `<div class="note">${esc(d.note)}</div>` : '',
   d.figma ? `<div><span>Figma:</span> ${esc(d.figma)}</div>` : '',
@@ -155,12 +211,12 @@ const foot = d => [
   d.source ? `<div><span>ที่มา:</span> ${esc(d.source)}</div>` : '',
 ].join('');
 const where = d => [d.condition ? `เงื่อนไข: ${esc(d.condition)}` : '', d.page2 ? `ใน ${esc(n2)}: ${esc(d.page2)}` : ''].filter(Boolean).join(' · ');
-const card = d => `<article class="card r-${CLS[d.result] || 'unk'}" data-r="${esc(d.result)}" data-k="${esc(d.kind || 'ui')}" data-q="${search(d)}">
+const card = d => `<article class="card r-${CLS[d.result] || 'unk'}" id="row-${esc(d.id)}" data-r="${esc(d.result)}" data-k="${esc(d.kind || 'ui')}" data-q="${search(d)}">
 <div class="hd">${tag(d)}${esc(d.page)} <span class="ft">· ${esc(d.feature)}</span></div>${where(d) ? `<div class="cond">${where(d)}</div>` : ''}
 <div class="cmp"><figure class="side"><figcaption><b>${esc(n1)}</b>${esc(d.env1)}</figcaption>${img(d.img1, `${n1} · ${d.page} · ${d.feature}`) || '<div class="none">ไม่มีภาพ</div>'}</figure>
 <figure class="side"><figcaption><b>${esc(n2)}</b>${esc(d.env2)}</figcaption>${img(d.img2, `${n2} · ${d.page2 || d.page} · ${d.feature}`) || '<div class="none">ไม่มีภาพ</div>'}</figure></div>
-<div class="foot">${foot(d)}</div></article>`;
-const row = d => `<li class="row" data-r="${esc(d.result)}" data-k="${esc(d.kind || 'ui')}" data-q="${search(d)}">${tag(d)}<b>${esc(d.page)}</b> · ${esc(d.feature)} <span class="s">· ${esc(n1)}: ${esc(d.env1)} → ${esc(n2)}: ${esc(d.env2)}</span>${(d.img1 || d.img2) ? `<span class="pics">${d.img1 ? `<button data-src="${esc(d.img1)}" data-alt="${esc(`${n1} · ${d.page}`)}">ภาพ ${esc(n1)}</button>` : ''}${d.img2 ? `<button data-src="${esc(d.img2)}" data-alt="${esc(`${n2} · ${d.page2 || d.page}`)}">ภาพ ${esc(n2)}</button>` : ''}</span>` : ''}${where(d) ? `<div class="s">${where(d)}</div>` : ''}<div class="foot">${foot(d)}</div></li>`;
+<div class="foot">${foot(d)}</div>${triBox(d)}</article>`;
+const row = d => `<li class="row" id="row-${esc(d.id)}" data-r="${esc(d.result)}" data-k="${esc(d.kind || 'ui')}" data-q="${search(d)}">${tag(d)}<b>${esc(d.page)}</b> · ${esc(d.feature)} <span class="s">· ${esc(n1)}: ${esc(d.env1)} → ${esc(n2)}: ${esc(d.env2)}</span>${(d.img1 || d.img2) ? `<span class="pics">${d.img1 ? `<button data-src="${esc(d.img1)}" data-alt="${esc(`${n1} · ${d.page}`)}">ภาพ ${esc(n1)}</button>` : ''}${d.img2 ? `<button data-src="${esc(d.img2)}" data-alt="${esc(`${n2} · ${d.page2 || d.page}`)}">ภาพ ${esc(n2)}</button>` : ''}</span>` : ''}${where(d) ? `<div class="s">${where(d)}</div>` : ''}<div class="foot">${foot(d)}</div>${triBox(d)}</li>`;
 const asCard = d => (d.img1 || d.img2) && d.result !== 'เหมือนเดิม';
 const order = d => RESULTS.findIndex(([r]) => r === d.result);
 
@@ -173,6 +229,14 @@ document.getElementById('roles').innerHTML = roles.map(role => {
     return `<div class="mod">${m ? `<h3>${esc(m)}</h3>` : ''}${cards.length ? `<div class="cards">${cards.map(card).join('')}</div>` : ''}${list.length ? `<ul class="rows">${list.map(row).join('')}</ul>` : ''}</div>`;
   }).join('')}</div></section>`;
 }).join('');
+const roleOrder = d => roles.indexOf(d.role || 'ไม่ระบุ role');
+const gItem = d => `<li><a href="#row-${esc(d.id)}"><span>${esc(d.page)} · ${esc(d.feature)}<small>${esc([d.role, d.module, d.kind === 'api' ? 'API' : ''].filter(Boolean).join(' · '))}</small></span>${tracked(d) ? `<i class="st st-todo" data-t="${esc(d.id)}">To-do</i>` : ''}</a></li>`;
+document.getElementById('groupList').innerHTML = byResult(DATA).filter(x => x.n).map(x => {
+  const inGroup = DATA.filter(d => d.result === x.r).slice().sort((a, b) => roleOrder(a) - roleOrder(b));
+  const head = `<span class="tag ${x.c}">${esc(x.r)}</span> ${x.n} รายการ`;
+  const list = `<ul class="glist">${inGroup.map(gItem).join('')}</ul>`;
+  return x.c === 'same' ? `<details class="grp" id="g-same"><summary>${head}</summary>${list}</details>` : `<div class="grp" id="g-${x.c}"><h3>${head}</h3>${list}</div>`;
+}).join('') || '<p class="empty">ยังไม่มีข้อมูล</p>';
 document.getElementById('notesList').innerHTML = (META.notes || []).map(n => `<li>${esc(n)}</li>`).join('') || '<li class="empty">ไม่มี</li>';
 
 const kinds = [...new Set(DATA.map(d => d.kind || 'ui'))];
@@ -207,6 +271,184 @@ document.addEventListener('click', e => {
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.side img')) open(e.target.src, e.target.alt) });
 document.getElementById('lbClose').addEventListener('click', () => lb.close());
 lb.addEventListener('click', e => { if (e.target === lb) lb.close() });
+
+const showTarget = id => {
+  const t = id && document.getElementById(id);
+  if (!t) return;
+  if (t.tagName === 'DETAILS') t.open = true;
+  if (t.closest('[hidden]')) {
+    rf = 'all'; kf = 'all';
+    document.getElementById('q').value = '';
+    press('.chip[data-f]', document.querySelector('.chip[data-f="all"]'));
+    press('.chip[data-k]', document.querySelector('.chip[data-k="all"]'));
+    apply();
+  }
+};
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[href^="#"]');
+  if (a) showTarget(decodeURIComponent(a.getAttribute('href').slice(1)));
+});
+if (location.hash) { const id = decodeURIComponent(location.hash.slice(1)); showTarget(id); document.getElementById(id)?.scrollIntoView() }
+
+if (TRIAGE && DATA.some(tracked)) {
+  const LABELS = Object.fromEntries(STATUSES);
+  const ORDER = STATUSES.map(([k]) => k);
+  const boxes = [...document.querySelectorAll('.tri')];
+  const stally = document.getElementById('stally');
+  const state = {}, dirty = new Set(), queue = {};
+  let db = null, user = null, me = null, canWrite = true, ready = false;
+  stally.hidden = false;
+
+  const parts = box => ({ st: box.querySelector('.tri-st'), cm: box.querySelector('.tri-cm'), save: box.querySelector('.tri-save'), msg: box.querySelector('.tri-msg'), by: box.querySelector('.tri-by') });
+  const boxOf = id => document.getElementById('row-' + id + '-tri');
+  const statusOf = id => (state[id] && LABELS[state[id].status] ? state[id].status : 'todo');
+  const savedComment = id => (state[id] && typeof state[id].comment === 'string' ? state[id].comment : '');
+  const say = (box, text, warn) => { const m = parts(box).msg; m.textContent = text; m.className = 'tri-msg' + (warn ? ' warn' : '') };
+  const sayAll = text => { for (const b of boxes) say(b, text, false) };
+
+  const paintChips = id => {
+    const s = statusOf(id);
+    for (const c of document.querySelectorAll('.st[data-t="' + CSS.escape(id) + '"]')) { c.className = 'st st-' + s; c.textContent = LABELS[s] }
+  };
+  const paintTally = () => {
+    const counts = Object.fromEntries(ORDER.map(k => [k, 0]));
+    for (const b of boxes) counts[statusOf(b.dataset.t)]++;
+    stally.textContent = 'สถานะทีม: ';
+    for (const k of ORDER) {
+      if (!counts[k]) continue;
+      const chip = document.createElement('span');
+      chip.className = 'st st-' + k;
+      chip.textContent = LABELS[k] + ' ' + counts[k];
+      stally.append(chip);
+    }
+  };
+  const when = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' }) };
+  const paintSavers = async () => {
+    const ids = [...new Set(Object.values(state).map(d => d && d.by).filter(x => typeof x === 'string'))];
+    let names = {};
+    if (user && ids.length) { try { names = (await user.profiles(ids)) || {} } catch (_) { names = {} } }
+    for (const b of boxes) {
+      const d = state[b.dataset.t], by = parts(b).by;
+      if (!d || !d.at) { by.textContent = ''; continue }
+      const name = (d.by && names[d.by] && names[d.by].name) || '';
+      by.textContent = 'บันทึกล่าสุด ' + when(d.at) + (name ? ' · ' + name : '');
+    }
+  };
+  const paintBox = id => {
+    const box = boxOf(id);
+    if (!box) return;
+    const e = parts(box);
+    if (document.activeElement !== e.st) e.st.value = statusOf(id);
+    paintChips(id);
+    const remote = savedComment(id);
+    if (dirty.has(id)) {
+      if (remote !== box.dataset.base) say(box, 'มีคนอื่นแก้ความเห็นนี้ระหว่างที่คุณพิมพ์ ถ้ากดบันทึกจะทับของเขา', true);
+      return;
+    }
+    box.dataset.base = remote;
+    if (document.activeElement !== e.cm) e.cm.value = remote;
+  };
+  const setEditable = on => {
+    for (const b of boxes) {
+      const e = parts(b);
+      e.st.disabled = !on;
+      e.cm.disabled = false;
+      e.cm.readOnly = !on;
+      e.save.disabled = !on || !dirty.has(b.dataset.t);
+    }
+  };
+  const writeInOrder = (id, fn) => { const run = (queue[id] || Promise.resolve()).catch(() => {}).then(fn); queue[id] = run; return run };
+  const writeDoc = async (id, body) => {
+    const ref = db.doc('triage/' + id);
+    try { await ref.set(body) } catch (err) {
+      if (!err || err.code !== 'unavailable') throw err;
+      await new Promise(r => setTimeout(r, 400 + Math.random() * 800));
+      await ref.set(body);
+    }
+  };
+  const explain = err => {
+    const code = (err && err.code) || 'unavailable';
+    if (code === 'invalid_argument') { canWrite = false; setEditable(false); return 'บัญชีนี้ดูได้อย่างเดียว บันทึกไม่ได้' }
+    if (code === 'quota_exceeded') return 'ที่เก็บข้อมูลของหน้านี้เต็ม บันทึกไม่ได้';
+    if (code === 'resource_exhausted') return 'บันทึกถี่เกินไป รอสักครู่แล้วลองใหม่';
+    if (['revoked', 'not_granted', 'capability_disabled', 'capability_removed'].includes(code)) { canWrite = false; setEditable(false); return 'หน้านี้ขาดการเชื่อมต่อกับที่เก็บข้อมูล บันทึกไม่ได้' }
+    return 'บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง';
+  };
+  const save = async (id, change, doneText) => {
+    const box = boxOf(id);
+    const body = { status: statusOf(id), comment: savedComment(id), ...change, by: me, at: new Date().toISOString() };
+    say(box, 'กำลังบันทึก…', false);
+    try { await writeInOrder(id, () => writeDoc(id, body)); say(box, doneText, false); return true }
+    catch (err) { say(box, explain(err), true); return false }
+  };
+  const saveComment = async id => {
+    const box = boxOf(id), e = parts(box);
+    if (!canWrite || !ready || !dirty.has(id)) return;
+    const text = e.cm.value;
+    e.save.disabled = true;
+    if (await save(id, { comment: text }, 'บันทึกความเห็นแล้ว')) {
+      if (e.cm.value === text) dirty.delete(id);
+      box.dataset.base = text;
+    }
+    e.save.disabled = !canWrite || !dirty.has(id);
+  };
+  const wire = () => {
+    for (const b of boxes) {
+      const id = b.dataset.t, e = parts(b);
+      e.st.addEventListener('change', () => { if (canWrite && ready) save(id, { status: e.st.value }, 'บันทึกสถานะแล้ว') });
+      e.cm.addEventListener('input', () => {
+        if (e.cm.value === (b.dataset.base || '')) dirty.delete(id); else dirty.add(id);
+        e.save.disabled = !canWrite || !dirty.has(id);
+        say(b, dirty.has(id) ? 'ยังไม่ได้บันทึก' : '', dirty.has(id));
+      });
+      e.cm.addEventListener('keydown', ev => { if (ev.key === 'Enter' && (ev.metaKey || ev.ctrlKey)) { ev.preventDefault(); saveComment(id) } });
+      e.cm.addEventListener('blur', () => { if (!dirty.has(id)) paintBox(id) });
+      e.save.addEventListener('click', () => saveComment(id));
+    }
+    addEventListener('beforeunload', ev => { if (dirty.size) { ev.preventDefault(); ev.returnValue = '' } });
+  };
+  const start = async () => {
+    if (typeof window.claude === 'undefined' || typeof window.claude.use !== 'function') {
+      sayAll('เปิดหน้านี้ใน claude.ai เพื่อดูและบันทึกสถานะ');
+      stally.textContent = 'สถานะทีม: ดูได้เมื่อเปิดใน claude.ai';
+      return;
+    }
+    [db, user] = await Promise.all([claude.use('db'), claude.use('user')]);
+    if (!db) { sayAll('มุมมองนี้บันทึกไม่ได้ (ต้อง sign in ใน claude.ai)'); stally.textContent = 'สถานะทีม: ดูไม่ได้ในมุมมองนี้'; return }
+    if (user) {
+      try { me = (await user.id()) || null } catch (_) { me = null }
+      try { canWrite = (await user.can('data.write')) !== false } catch (_) { canWrite = true }
+    }
+    sayAll('กำลังโหลดสถานะ…');
+    stally.textContent = 'สถานะทีม: กำลังโหลด…';
+    wire();
+    const timer = setTimeout(() => { if (!ready) { sayAll('ยังโหลดสถานะล่าสุดไม่ได้ ข้อมูลที่เห็นอาจไม่ใช่ล่าสุด'); stally.textContent = 'สถานะทีม: ยังโหลดไม่ได้' } }, 10000);
+    db.collection('triage').onSnapshot(snap => {
+      const next = {};
+      for (const d of snap.docs) next[d.id] = d.data();
+      const changed = new Set([...Object.keys(state), ...Object.keys(next)].filter(k => state[k] !== next[k]));
+      for (const k of Object.keys(state)) delete state[k];
+      Object.assign(state, next);
+      const first = !ready && !snap.metadata.fromCache;
+      for (const b of boxes) if (first || changed.has(b.dataset.t)) paintBox(b.dataset.t);
+      paintTally();
+      paintSavers();
+      if (first) {
+        ready = true;
+        clearTimeout(timer);
+        setEditable(canWrite);
+        sayAll(canWrite ? '' : 'คุณดูได้อย่างเดียว ต้องได้สิทธิ์ Contributor ถึงจะบันทึกได้');
+      }
+    }, err => {
+      clearTimeout(timer);
+      canWrite = false;
+      setEditable(false);
+      sayAll('โหลดสถานะไม่ได้ (' + ((err && err.code) || 'error') + ')');
+      stally.textContent = 'สถานะทีม: โหลดไม่ได้';
+    });
+  };
+  start();
+}
 }
 </script>
 </body>
